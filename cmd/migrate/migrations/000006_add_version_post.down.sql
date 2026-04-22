@@ -1,0 +1,1 @@
+Alter table posts drop column version;

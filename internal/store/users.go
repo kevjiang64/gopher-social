@@ -30,3 +30,21 @@ func (s *UsersStore) Create(ctx context.Context, user *User) error {
 	}
 	return nil
 }
+
+func (s *UsersStore) Get(ctx context.Context, userID int64) (*User, error) {
+
+	query := `Select id, username, email, created_at from users where id = $1`
+	var user User
+	err := s.db.QueryRowContext(ctx, query, userID).Scan(&user.ID, &user.Username, &user.Email, &user.CreatedAt)
+
+	if err != nil {
+		switch err {
+		case sql.ErrNoRows:
+			return nil, ErrRecordNotFound
+		default:
+			return nil, err
+		}
+	}
+
+	return &user, nil
+}
